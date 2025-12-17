@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skin Type Analyzer - AI Skincare Recommendation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header-section {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.6s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header-section h1 {
+            font-size: 3em;
+            font-weight: 800;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 20px rgba(0,0,0,0.2);
+        }
+
+        .header-section p {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 30px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .card {
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card-title {
+            font-size: 1.8em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+        }
+
+        .required {
+            color: #e74c3c;
+        }
+
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s;
+            background: #f8f9fa;
+        }
+
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .gender-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .gender-option {
+            position: relative;
+        }
+
+        .gender-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .gender-option label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f8f9fa;
+            font-weight: 500;
+        }
+
+        .gender-option input[type="radio"]:checked + label {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            transform: scale(1.02);
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .submit-btn, .reset-btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        .reset-btn {
+            background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+            color: white;
+            box-shadow: 0 8px 25px rgba(127, 140, 141, 0.3);
+        }
+
+        .reset-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(127, 140, 141, 0.4);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result-container {
+            display: none;
+        }
+
+        .result-container.show {
+            display: block;
+            animation: fadeInScale 0.5s ease-out;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .skin-type-header {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .skin-type-badge {
+            font-size: 3.5em;
+            margin-bottom: 10px;
+        }
+
+        .skin-type-name {
+            font-size: 2.2em;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .skin-type-desc {
+            font-size: 1em;
+            opacity: 0.95;
+            line-height: 1.6;
+        }
+
+        .probability-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .probability-section h3 {
+            color: #333;
+            margin-bottom: 18px;
+            font-size: 1.2em;
+        }
+
+        .prob-bar {
+            margin-bottom: 15px;
+        }
+
+        .prob-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 0.95em;
+        }
+
+        .bar-container {
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            height: 10px;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            transition: width 1.2s ease-out;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .recommendations-section {
+            margin-top: 30px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .section-header h3 {
+            font-size: 1.5em;
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        .ingredients-grid {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .ingredient-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+            transition: all 0.3s;
+        }
+
+        .ingredient-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .ingredient-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .ingredient-icon {
+            font-size: 2em;
+        }
+
+        .ingredient-name {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .ingredient-benefit {
+            color: #555;
+            line-height: 1.5;
+            font-size: 0.95em;
+        }
+
+        .tips-section {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .tips-section h4 {
+            color: #1565c0;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tips-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .tips-list li {
+            color: #0d47a1;
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+            line-height: 1.6;
+        }
+
+        .tips-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #1976d2;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .avoid-section {
+            background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .avoid-section h4 {
+            color: #c62828;
+            margin-bottom: 12px;
+            font-size: 1.1em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avoid-list {
+            color: #b71c1c;
+            font-weight: 500;
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            display: none;
+            border-left: 4px solid #e74c3c;
+        }
+
+        .error.show {
+            display: block;
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .info-banner {
+            background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.9) 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border-left: 5px solid #667eea;
+        }
+
+        .info-banner p {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .input-hint {
+            font-size: 0.85em;
+            color: #777;
+            margin-top: 5px;
+            font-weight: 400;
+        }
+
+        @media (max-width: 1024px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .header-section h1 {
+                font-size: 2.2em;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 20px 15px;
+            }
+
+            .card {
+                padding: 25px;
+            }
+
+            .header-section h1 {
+                font-size: 1.8em;
+            }
+
+            .skin-type-name {
+                font-size: 1.8em;
+            }
+
+            .gender-group {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="header-section">
+            <h1>🧴 Skin Type Analyzer</h1>
+            <p>Analisis Tipe Kulit & Rekomendasi Skincare dengan AI</p>
+        </div>
+
+        <div class="content-wrapper">
+            <!-- Form Section -->
+            <div class="card">
+                <h2 class="card-title">📋 Data Analisis Kulit</h2>
+                
+                <div class="info-banner">
+                    <p>💡 Isi semua data dengan akurat untuk mendapatkan hasil analisis dan rekomendasi skincare terbaik!</p>
+                </div>
+
+                <form id="predictionForm">
+                    <div class="form-group">
+                        <label for="age">Usia <span class="required">*</span></label>
+                        <input type="number" id="age" name="age" min="1" max="120" required placeholder="Masukkan usia Anda">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Jenis Kelamin <span class="required">*</span></label>
+                        <div class="gender-group">
+                            <div class="gender-option">
+                                <input type="radio" id="male" name="gender" value="Male" required>
+                                <label for="male">👨 Laki-laki</label>
+                            </div>
+                            <div class="gender-option">
+                                <input type="radio" id="female" name="gender" value="Female" required>
+                                <label for="female">👩 Perempuan</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="hydration">Tingkat Hidrasi Kulit <span class="required">*</span></label>
+                        <select id="hydration" name="hydration" required>
+                            <option value="">-- Pilih Tingkat Hidrasi --</option>
+                            <option value="Low">Rendah (Low) - Kulit terasa kering & kasar</option>
+                            <option value="Medium">Sedang (Medium) - Kulit cukup lembab & kenyal</option>
+                            <option value="High">Tinggi (High) - Kulit sangat lembab & halus</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="oil">Tingkat Minyak Kulit <span class="required">*</span></label>
+                        <select id="oil" name="oil" required>
+                            <option value="">-- Pilih Tingkat Minyak --</option>
+                            <option value="Low">Rendah (Low) - Tidak berminyak, kulit matte</option>
+                            <option value="Medium">Sedang (Medium) - Sedikit berminyak di T-zone</option>
+                            <option value="High">Tinggi (High) - Sangat berminyak & mengkilap</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sensitivity">Sensitivitas Kulit <span class="required">*</span></label>
+                        <select id="sensitivity" name="sensitivity" required>
+                            <option value="">-- Pilih Sensitivitas --</option>
+                            <option value="Low">Rendah (Low) - Kulit tidak mudah iritasi</option>
+                            <option value="Medium">Sedang (Medium) - Kadang-kadang sensitif</option>
+                            <option value="High">Tinggi (High) - Mudah merah & iritasi</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="humidity">Kelembaban Lingkungan <span class="required">*</span></label>
+                        <select id="humidity" name="humidity" required>
+                            <option value="">-- Pilih Kelembaban Lingkungan --</option>
+                            <option value="Low">Rendah (Low) - 1-40% | Udara kering, ber-AC/pemanas</option>
+                            <option value="Medium">Sedang (Medium) - 41-60% | Udara normal & nyaman</option>
+                            <option value="High">Tinggi (High) - 61-100% | Udara lembab & tropis</option>
+                        </select>
+                        <div class="input-hint">💧 Pilih sesuai kelembaban udara di tempat tinggal Anda</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="temperature">Suhu Lingkungan (°C) <span class="required">*</span></label>
+                        <input type="number" id="temperature" name="temperature" step="0.1" required placeholder="Contoh: 25.5">
+                        <div class="input-hint">🌡️ Masukkan suhu rata-rata lingkungan Anda dalam Celsius</div>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="submit" class="submit-btn" id="submitBtn">
+                            🔮 Analisis Kulit
+                        </button>
+                        <button type="button" class="reset-btn" id="resetBtn">
+                            🔄 Reset Form
+                        </button>
+                    </div>
+                </form>
+
+                <div id="error" class="error"></div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="card">
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p style="color: #667eea; font-weight: 500;">Menganalisis data kulit Anda...</p>
+                </div>
+
+                <div id="resultContainer" class="result-container">
+                    <div class="skin-type-header">
+                        <div class="skin-type-badge" id="skinTypeBadge"></div>
+                        <div class="skin-type-name" id="skinTypeName"></div>
+                        <div class="skin-type-desc" id="skinTypeDesc"></div>
+                    </div>
+
+                    <div id="probabilitySection" class="probability-section">
+                        <h3>📊 Tingkat Kepercayaan Prediksi</h3>
+                        <div id="probabilityBars"></div>
+                    </div>
+
+                    <div class="recommendations-section">
+                        <div class="section-header">
+                            <h3>💎 Rekomendasi Kandungan Skincare</h3>
+                        </div>
+                        <div id="ingredientsGrid" class="ingredients-grid"></div>
+
+                        <div class="tips-section">
+                            <h4>💡 Tips Perawatan</h4>
+                            <ul id="tipsList" class="tips-list"></ul>
+                        </div>
+
+                        <div class="avoid-section">
+                            <h4>⚠️ Hindari Kandungan Ini</h4>
+                            <p id="avoidList" class="avoid-list"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const skinTypeEmojis = {
+            'Dry': '🏜️',
+            'Oily': '💧',
+            'Normal': '✨',
+            'Combination': '🌗'
+        };
+
+        // Reset button functionality
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            document.getElementById('predictionForm').reset();
+            document.getElementById('error').classList.remove('show');
+            document.getElementById('resultContainer').classList.remove('show');
+        });
+
+        document.getElementById('predictionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const form = e.target;
+            const formData = new FormData(form);
+            
+            const data = {
+                age: parseFloat(formData.get('age')),
+                gender: formData.get('gender'),
+                hydration_level: formData.get('hydration'),
+                oil_level: formData.get('oil'),
+                sensitivity: formData.get('sensitivity'),
+                humidity: formData.get('humidity'),
+                temperature: parseFloat(formData.get('temperature'))
+            };
+            
+            const errorDiv = document.getElementById('error');
+            const resultContainer = document.getElementById('resultContainer');
+            const loadingDiv = document.getElementById('loading');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            errorDiv.classList.remove('show');
+            resultContainer.classList.remove('show');
+            loadingDiv.classList.add('show');
+            submitBtn.disabled = true;
+            
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                loadingDiv.classList.remove('show');
+                submitBtn.disabled = false;
+                
+                if (response.ok) {
+                    // Display skin type
+                    const emoji = skinTypeEmojis[result.prediction] || '🔍';
+                    document.getElementById('skinTypeBadge').textContent = emoji;
+                    document.getElementById('skinTypeName').textContent = result.prediction;
+                    document.getElementById('skinTypeDesc').textContent = result.recommendations.description || '';
+                    
+                    // Display probability
+                    if (result.probability) {
+                        const probBarsDiv = document.getElementById('probabilityBars');
+                        probBarsDiv.innerHTML = '';
+                        
+                        const sortedProbs = Object.entries(result.probability)
+                            .sort((a, b) => b[1] - a[1]);
+                        
+                        sortedProbs.forEach(([skinType, prob]) => {
+                            const emoji = skinTypeEmojis[skinType] || '🔍';
+                            const barHtml = `
+                                <div class="prob-bar">
+                                    <div class="prob-label">
+                                        <span>${emoji} ${skinType}</span>
+                                        <span><strong>${prob.toFixed(1)}%</strong></span>
+                                    </div>
+                                    <div class="bar-container">
+                                        <div class="bar-fill" style="width: ${prob}%"></div>
+                                    </div>
+                                </div>
+                            `;
+                            probBarsDiv.innerHTML += barHtml;
+                        });
+                    }
+                    
+                    // Display ingredients
+                    const ingredientsGrid = document.getElementById('ingredientsGrid');
+                    ingredientsGrid.innerHTML = '';
+                    
+                    if (result.recommendations.ingredients) {
+                        result.recommendations.ingredients.forEach(ingredient => {
+                            const card = `
+                                <div class="ingredient-card">
+                                    <div class="ingredient-header">
+                                        <span class="ingredient-icon">${ingredient.icon}</span>
+                                        <span class="ingredient-name">${ingredient.name}</span>
+                                    </div>
+                                    <div class="ingredient-benefit">${ingredient.benefit}</div>
+                                </div>
+                            `;
+                            ingredientsGrid.innerHTML += card;
+                        });
+                    }
+                    
+                    // Display tips
+                    const tipsList = document.getElementById('tipsList');
+                    tipsList.innerHTML = '';
+                    
+                    if (result.recommendations.tips) {
+                        result.recommendations.tips.forEach(tip => {
+                            const li = document.createElement('li');
+                            li.textContent = tip;
+                            tipsList.appendChild(li);
+                        });
+                    }
+                    
+                    // Display avoid list
+                    const avoidList = document.getElementById('avoidList');
+                    if (result.recommendations.avoid) {
+                        avoidList.textContent = result.recommendations.avoid.join(', ');
+                    }
+                    
+                    resultContainer.classList.add('show');
+                    resultContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                } else {
+                    errorDiv.textContent = `❌ Error: ${result.error}`;
+                    errorDiv.classList.add('show');
+                }
+            } catch (error) {
+                loadingDiv.classList.remove('show');
+                submitBtn.disabled = false;
+                errorDiv.textContent = `❌ Terjadi kesalahan: ${error.message}`;
+                errorDiv.classList.add('show');
+            }
+        });
+    </script>
+</body>
+</html>
